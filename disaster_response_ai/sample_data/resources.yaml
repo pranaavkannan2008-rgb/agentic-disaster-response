@@ -1,29 +1,79 @@
 # Emergency Response Resource Inventory
 # Coordinates align with the sample Chennai / Adyar floodplain AOI [80.245, 13.035, 80.275, 13.065]
+# Phone numbers are fictional 555-series demonstration placeholders.
 
 resources:
   - id: "BOAT-1"
     name: "NDRF Inflatable Rescue Boat Team Alpha"
     type: "boat"
+    callsign: "Boat-Alpha-1"
+    commander: "Insp. K. Sundar"
+    phone: "+91-000-555-0111"
     base_name: "Adyar Boat Staging Depot"
     base_lat: 13.0410
     base_lon: 80.2515
     capacity: 14
     speed_kmh: 22.0
+    endurance_min: 240
+    payload_kg: 1100
     count: 2
     compatible_hazards: ["flood", "cyclone"]
     supplies:
       life_jackets: 20
       dry_ration_kits: 30
 
+  - id: "HELI-1"
+    name: "Coastal Airlift & Medevac Helicopter 1"
+    type: "helicopter"
+    callsign: "Heli-1"
+    commander: "Wg Cdr A. Nair"
+    phone: "+91-000-555-0101"
+    base_name: "Meenambakkam Heliport Pad"
+    base_lat: 13.0365
+    base_lon: 80.2460
+    capacity: 8
+    speed_kmh: 180.0
+    endurance_min: 180
+    payload_kg: 1200
+    count: 1
+    compatible_hazards: ["flood", "earthquake", "cyclone"]
+    supplies:
+      hoist_slings: 4
+      medevac_stretchers: 4
+      water_packs: 40
+
+  - id: "HELI-2"
+    name: "Heavy Utility Rotorcraft Rescue 2"
+    type: "helicopter"
+    callsign: "Heli-2"
+    commander: "Sqn Ldr R. Karthik"
+    phone: "+91-000-555-0102"
+    base_name: "Tambaram Forward Air Strip"
+    base_lat: 13.0630
+    base_lon: 80.2725
+    capacity: 6
+    speed_kmh: 175.0
+    endurance_min: 165
+    payload_kg: 1000
+    count: 1
+    compatible_hazards: ["flood", "earthquake", "cyclone"]
+    supplies:
+      trauma_kits: 6
+      life_rafts: 2
+
   - id: "RESC-1"
     name: "Swift Water & Urban Rescue Squad"
     type: "rescue_team"
+    callsign: "Swift-1"
+    commander: "Cmdr. M. Priya"
+    phone: "+91-000-555-0121"
     base_name: "Guindy Fire & Rescue Station"
     base_lat: 13.0385
     base_lon: 80.2475
     capacity: 12
     speed_kmh: 36.0
+    endurance_min: 360
+    payload_kg: 650
     count: 2
     compatible_hazards: ["flood", "earthquake", "cyclone"]
     supplies:
@@ -33,11 +83,16 @@ resources:
   - id: "AMB-1"
     name: "108 Trauma Ambulance Unit"
     type: "ambulance"
+    callsign: "Med-108"
+    commander: "Dr. S. Venkatesh"
+    phone: "+91-000-555-0131"
     base_name: "Central General Hospital Base"
     base_lat: 13.0605
     base_lon: 80.2685
     capacity: 6
     speed_kmh: 42.0
+    endurance_min: 300
+    payload_kg: 500
     count: 2
     compatible_hazards: ["flood", "earthquake", "cyclone"]
     supplies:
@@ -47,11 +102,16 @@ resources:
   - id: "USAR-1"
     name: "Urban Search & Rescue (USAR) Heavy Team"
     type: "usar_team"
+    callsign: "USAR-Alpha"
+    commander: "Maj. D. Raghav"
+    phone: "+91-000-555-0141"
     base_name: "South Sector Disaster Hub"
     base_lat: 13.0390
     base_lon: 80.2705
     capacity: 10
     speed_kmh: 32.0
+    endurance_min: 480
+    payload_kg: 1800
     count: 1
     compatible_hazards: ["earthquake", "cyclone"]
     supplies:
@@ -61,11 +121,16 @@ resources:
   - id: "MED-1"
     name: "Mobile Medical & Relief Supply Van"
     type: "medical_kit"
+    callsign: "Relief-1"
+    commander: "Coord. L. Meenakshi"
+    phone: "+91-000-555-0151"
     base_name: "North Relief Warehouse"
     base_lat: 13.0615
     base_lon: 80.2490
     capacity: 25
     speed_kmh: 35.0
+    endurance_min: 320
+    payload_kg: 1400
     count: 1
     compatible_hazards: ["flood", "earthquake", "cyclone"]
     supplies:

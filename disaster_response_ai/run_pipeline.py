@@ -28,6 +28,7 @@ import yaml
 from src.agents import run_agents
 from src.data_ingest import load_config, run_ingest, setup_logging
 from src.detect_track import run_detect_track
+from src.error_budget import run_error_budget
 from src.evaluate import run_evaluation
 from src.export import run_export
 from src.flood_damage import run_flood_damage
@@ -97,6 +98,7 @@ def run_full_pipeline(
 
     logger.info("=== [10/10] Standardized Exports & Quantitative Evaluation ===")
     exports = run_export(cfg_file)
+    run_error_budget(cfg_file)
     eval_report = run_evaluation(cfg_file, skip_benchmark=skip_benchmark)
 
     elapsed = round(time.perf_counter() - t_start, 2)

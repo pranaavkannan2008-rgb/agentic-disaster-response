@@ -1,0 +1,79 @@
+{
+  "target_mean_error_m": 10.0,
+  "noise_model": {
+    "sigma_gnss_m": 1.8,
+    "sigma_alt_m": 1.2,
+    "sigma_yaw_deg": 1.4,
+    "sigma_pitch_deg": 1.1,
+    "sigma_roll_deg": 0.9,
+    "sigma_px": 2.5
+  },
+  "mean_error_m": 3.27,
+  "cep90_m": 5.98,
+  "passed": true,
+  "per_detection": [
+    {
+      "detection_id": "trk_00001",
+      "track_id": 1,
+      "mean_error_m": 3.49,
+      "cep90_m": 5.8,
+      "uncertainty_radius_m": 5.8
+    },
+    {
+      "detection_id": "trk_00002",
+      "track_id": 2,
+      "mean_error_m": 3.43,
+      "cep90_m": 5.98,
+      "uncertainty_radius_m": 5.98
+    },
+    {
+      "detection_id": "trk_00003",
+      "track_id": 3,
+      "mean_error_m": 3.1,
+      "cep90_m": 5.62,
+      "uncertainty_radius_m": 5.62
+    },
+    {
+      "detection_id": "trk_00004",
+      "track_id": 4,
+      "mean_error_m": 3.57,
+      "cep90_m": 6.05,
+      "uncertainty_radius_m": 6.05
+    },
+    {
+      "detection_id": "trk_00005",
+      "track_id": 5,
+      "mean_error_m": 3.19,
+      "cep90_m": 5.29,
+      "uncertainty_radius_m": 5.29
+    },
+    {
+      "detection_id": "trk_00006",
+      "track_id": 6,
+      "mean_error_m": 2.85,
+      "cep90_m": 4.72,
+      "uncertainty_radius_m": 4.72
+    },
+    {
+      "detection_id": "trk_00007",
+      "track_id": 7,
+      "mean_error_m": 3.45,
+      "cep90_m": 5.86,
+      "uncertainty_radius_m": 5.86
+    },
+    {
+      "detection_id": "trk_00008",
+      "track_id": 8,
+      "mean_error_m": 3.18,
+      "cep90_m": 5.33,
+      "uncertainty_radius_m": 5.33
+    },
+    {
+      "detection_id": "trk_00009",
+      "track_id": 9,
+      "mean_error_m": 3.21,
+      "cep90_m": 5.46,
+      "uncertainty_radius_m": 5.46
+    }
+  ]
+}

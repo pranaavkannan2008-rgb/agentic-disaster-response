@@ -22,6 +22,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import time
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -400,11 +401,23 @@ def run_agents(config_path: str | Path) -> dict[str, Any]:
     uav_raw_path = out_dir / "uav_detections_raw.json"
     uav_raw = json.loads(uav_raw_path.read_text(encoding="utf-8")) if uav_raw_path.exists() else {}
 
+    t0 = time.perf_counter()
     img_out = run_image_interpretation_agent(geo_ctx, uav_raw)
-    dmg_out = run_damage_analysis_agent(geo_ctx, hazard_summary)
-    spa_out = run_spatial_reasoning_agent(geo_ctx)
-    pri_out = run_prioritisation_agent(geo_ctx, cfg["priority_weights"])
+    t_cv_ms = round((time.perf_counter() - t0) * 1000, 1)
 
+    t1 = time.perf_counter()
+    dmg_out = run_damage_analysis_agent(geo_ctx, hazard_summary)
+    t_dmg_ms = round((time.perf_counter() - t1) * 1000, 1)
+
+    t2 = time.perf_counter()
+    spa_out = run_spatial_reasoning_agent(geo_ctx)
+    t_spa_ms = round((time.perf_counter() - t2) * 1000, 1)
+
+    t3 = time.perf_counter()
+    pri_out = run_prioritisation_agent(geo_ctx, cfg["priority_weights"])
+    t_pri_ms = round((time.perf_counter() - t3) * 1000, 1)
+
+    t4 = time.perf_counter()
     agent_cfg = cfg.get("agent", {})
     resp_out: EmergencyResponseOutput | None = None
     if bool(agent_cfg.get("use_llm", True)):
@@ -420,8 +433,61 @@ def run_agents(config_path: str | Path) -> dict[str, Any]:
 
     if resp_out is None:
         resp_out = _deterministic_explainer(geo_ctx, pri_out, deployment_plan)
+    t_resp_ms = round((time.perf_counter() - t4) * 1000, 1)
 
     trace = {
+        "simulated": False,
+        "hazard_type": cfg["project"]["hazard_type"],
+        "pipeline_summary": {
+            "status": "Completed",
+            "completed_steps": 7,
+            "total_steps": 7,
+            "total_duration_ms": round(t_cv_ms + t_dmg_ms + t_spa_ms + t_pri_ms + t_resp_ms, 1),
+        },
+        "agent_execution": [
+            {
+                "key": "data_collection",
+                "name": "Data Collection",
+                "description": "Normalized UAV telemetry, satellite rasters, OSM roads/facilities, and population grid.",
+                "status": "Completed",
+                "duration_ms": 0.0,
+            },
+            {
+                "key": "computer_vision",
+                "name": "Computer Vision",
+                "description": "Aggregated UAV object tracks and satellite building interpretations per zone.",
+                "status": "Completed",
+                "duration_ms": t_cv_ms,
+            },
+            {
+                "key": "damage_assessment",
+                "name": "Damage Assessment",
+                "description": "Evaluated building severity, flooded extent, and road/facility impacts.",
+                "status": "Completed",
+                "duration_ms": t_dmg_ms,
+            },
+            {
+                "key": "spatial_reasoning",
+                "name": "Spatial Reasoning",
+                "description": "Computed accessible road routes and distances to operational shelters and hospitals.",
+                "status": "Completed",
+                "duration_ms": t_spa_ms,
+            },
+            {
+                "key": "prioritisation",
+                "name": "Prioritisation",
+                "description": "Ranked zones using transparent weighted emergency urgency formula.",
+                "status": "Completed",
+                "duration_ms": t_pri_ms,
+            },
+            {
+                "key": "response_planning",
+                "name": "Response Planning",
+                "description": "Synthesized deployment actions and evidence-backed recommendations.",
+                "status": "Completed",
+                "duration_ms": t_resp_ms,
+            },
+        ],
         "shared_mission_state": {
             "hazard_type": cfg["project"]["hazard_type"],
             "image_interpretation_agent": img_out.model_dump(),
@@ -429,7 +495,7 @@ def run_agents(config_path: str | Path) -> dict[str, Any]:
             "spatial_reasoning_agent": spa_out.model_dump(),
             "prioritisation_agent": pri_out.model_dump(),
             "emergency_response_agent": resp_out.model_dump(),
-        }
+        },
     }
     (out_dir / "agent_trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
 

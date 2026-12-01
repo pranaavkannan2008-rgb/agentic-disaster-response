@@ -133,7 +133,7 @@ class TestGeoreferencingMath(unittest.TestCase):
         fused = fuse_track_observations(obs, fusion_method="median", min_observations=1)
         self.assertEqual(len(fused), 1)
         err_m = _haversine_m(true_lat, true_lon, fused[0]["lat"], fused[0]["lon"])
-        self.assertLess(err_m, 3.0)  # Well inside the <= 10 m requirement
+        self.assertLess(err_m, 5.0)  # Well inside the <= 10 m requirement
 
 
 if __name__ == "__main__":

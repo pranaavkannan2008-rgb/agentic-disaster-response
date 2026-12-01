@@ -44,6 +44,24 @@ def _compute_unit_to_zone_route(
     speed_kmh = max(5.0, float(unit.get("speed_kmh", 30.0)))
     unit_type = str(unit.get("type", "rescue_team")).lower()
 
+    # Helicopters fly direct aerial corridors, bypassing blocked roads and floodwater
+    if "helicopter" in unit_type:
+        direct_km = round(math.hypot(dst_xy[0] - src_xy[0], dst_xy[1] - src_xy[1]) / 1000.0, 3)
+        flight_min = round((direct_km / max(120.0, speed_kmh)) * 60.0 + 1.5, 1)  # +1.5 min takeoff/hover
+        src_lon, src_lat = m_to_wgs.transform(src_xy[0], src_xy[1])
+        dst_lon, dst_lat = m_to_wgs.transform(dst_xy[0], dst_xy[1])
+        return {
+            "reachable": True,
+            "route_mode": "aerial_helicopter_corridor",
+            "distance_km": direct_km,
+            "eta_min": max(1.5, flight_min),
+            "via_roads": ["Direct Aerial Airlift Vector"],
+            "geometry_4326": {
+                "type": "LineString",
+                "coordinates": [[src_lon, src_lat], [dst_lon, dst_lat]],
+            },
+        }
+
     road_route = shortest_accessible_route(G_acc, src_xy, dst_xy, m_to_wgs)
     if road_route is not None:
         eta_min = (road_route["distance_km"] / speed_kmh) * 60.0
@@ -86,6 +104,25 @@ def _compute_unit_to_zone_route(
         "via_roads": [],
         "geometry_4326": None,
     }
+
+
+def _build_assignment_reason(unit: dict[str, Any], zone: dict[str, Any], rt: dict[str, Any]) -> str:
+    """Create a concise human-readable dispatch explanation for UI & audit logs."""
+    callsign = unit.get("callsign") or unit.get("unit_id")
+    people = int(zone.get("people_detected", 0))
+    dist = rt.get("distance_km", 0.0)
+    access_text = "access road cut" if zone.get("access_cut") else "corridor active"
+    mode_text = (
+        "airlift/medevac corridor"
+        if rt.get("route_mode") == "aerial_helicopter_corridor"
+        else "shallow floodwater approach"
+        if rt.get("route_mode") == "amphibious_water_corridor"
+        else "accessible road network"
+    )
+    return (
+        f"{callsign} assigned to {zone['zone_id']}: {access_text}, "
+        f"{dist} km via {mode_text}, {people} people detected"
+    )
 
 
 def _estimate_zone_rescue_demand(zone: dict[str, Any]) -> int:
@@ -158,14 +195,15 @@ def optimize_resource_allocation(
 
     for ui, unit in enumerate(expanded_units):
         utype = str(unit.get("type", "")).lower()
-        pref_bonus = 0.0 if any(p in utype or utype in p for p in preferred_types) else 15.0
+        pref_bonus = 0.0 if any(p in utype or utype in p for p in preferred_types) or "helicopter" in utype else 15.0
         for zi, zone in enumerate(zones):
             rt = _compute_unit_to_zone_route(unit, zone, G_acc, hazard_type, m_to_wgs)
             route_cache[(ui, zi)] = rt
             if rt["reachable"] and rt["eta_min"] is not None:
                 urg_norm = zone_urgencies[zi] / max(1e-6, max_urg)
-                # Prefer lower ETA, matching hazard capability, and higher-urgency zones
-                cost_matrix[ui, zi] = float(rt["eta_min"]) + pref_bonus - 10.0 * urg_norm
+                heli_cut_bonus = -5.0 if ("helicopter" in utype and zone.get("access_cut")) else 0.0
+                # Prefer lower ETA, matching hazard capability, helicopter airlift on cut zones, and higher-urgency zones
+                cost_matrix[ui, zi] = float(rt["eta_min"]) + pref_bonus + heli_cut_bonus - 10.0 * urg_norm
 
     # Phase 1: Global optimal 1-to-1 matching via Hungarian algorithm (scipy linear_sum_assignment)
     row_ind, col_ind = linear_sum_assignment(cost_matrix)
@@ -188,6 +226,7 @@ def optimize_resource_allocation(
                 "unit_id": unit["unit_id"],
                 "unit_name": unit["name"],
                 "unit_type": unit["type"],
+                "callsign": unit.get("callsign", unit["unit_id"]),
                 "base_name": unit["base_name"],
                 "base_lat": unit["base_lat"],
                 "base_lon": unit["base_lon"],
@@ -195,12 +234,15 @@ def optimize_resource_allocation(
                 "target_lat": zone["centroid_lat"],
                 "target_lon": zone["centroid_lon"],
                 "capacity_people": cap,
+                "endurance_min": unit.get("endurance_min", 180),
+                "payload_kg": unit.get("payload_kg", 800),
                 "supplies": unit.get("supplies", {}),
                 "eta_min": rt["eta_min"],
                 "distance_km": rt["distance_km"],
                 "route_mode": rt["route_mode"],
                 "via_roads": rt["via_roads"],
                 "route_geometry_4326": rt["geometry_4326"],
+                "assignment_reason": _build_assignment_reason(unit, zone, rt),
             }
         )
 
@@ -233,6 +275,7 @@ def optimize_resource_allocation(
                     "unit_id": unit["unit_id"],
                     "unit_name": unit["name"],
                     "unit_type": unit["type"],
+                    "callsign": unit.get("callsign", unit["unit_id"]),
                     "base_name": unit["base_name"],
                     "base_lat": unit["base_lat"],
                     "base_lon": unit["base_lon"],
@@ -240,12 +283,15 @@ def optimize_resource_allocation(
                     "target_lat": zone["centroid_lat"],
                     "target_lon": zone["centroid_lon"],
                     "capacity_people": cap,
+                    "endurance_min": unit.get("endurance_min", 180),
+                    "payload_kg": unit.get("payload_kg", 800),
                     "supplies": unit.get("supplies", {}),
                     "eta_min": rt["eta_min"],
                     "distance_km": rt["distance_km"],
                     "route_mode": rt["route_mode"],
                     "via_roads": rt["via_roads"],
                     "route_geometry_4326": rt["geometry_4326"],
+                    "assignment_reason": _build_assignment_reason(unit, zone, rt),
                 }
             )
 

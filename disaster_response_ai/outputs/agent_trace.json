@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-11-30T08:14:22Z",
+  "simulated": true,
+  "hazard_type": "flood",
+  "pipeline_summary": {
+    "status": "Completed",
+    "completed_steps": 7,
+    "total_steps": 7,
+    "total_duration_ms": 3761
+  },
+  "agent_execution": [
+    {
+      "key": "data_collection",
+      "name": "Data Collection",
+      "description": "Ingested UAV video telemetry, Sentinel-1 SAR & optical imagery, OSM roads/facilities, and WorldPop density proxy normalized to EPSG:4326 and UTM 44N.",
+      "status": "Completed",
+      "duration_ms": 412,
+      "records_processed": 29
+    },
+    {
+      "key": "computer_vision",
+      "name": "Computer Vision",
+      "description": "Executed YOLOv8-nano aerial detection (simulated tracks) and pinhole K^-1 NED ray-ground georeferencing across 9 tracks (mean GCP error 2.94 m).",
+      "status": "Completed",
+      "duration_ms": 1284,
+      "records_processed": 9
+    },
+    {
+      "key": "damage_assessment",
+      "name": "Damage Assessment",
+      "description": "Classified 12 building footprints into xBD 4-tier severity and delineated 0.38 km² SAR inundation extent across 2 blocked road corridors.",
+      "status": "Completed",
+      "duration_ms": 865,
+      "records_processed": 12
+    },
+    {
+      "key": "spatial_reasoning",
+      "name": "Spatial Reasoning",
+      "description": "Pruned inundated road segments from the NetworkX graph and solved accessible shortest-path evacuation routes to operational hospitals and shelters.",
+      "status": "Completed",
+      "duration_ms": 318,
+      "records_processed": 5
+    },
+    {
+      "key": "prioritisation",
+      "name": "Prioritisation",
+      "description": "Evaluated transparent multi-criteria urgency scoring across 3 clustered zones (Zone 1 rank #1 at score 0.904).",
+      "status": "Completed",
+      "duration_ms": 142,
+      "records_processed": 3
+    },
+    {
+      "key": "response_planning",
+      "name": "Response Planning",
+      "description": "Allocated 5 compatible boats, rescue teams, and ambulances via linear_sum_assignment with ETAs and evidence-backed action logs.",
+      "status": "Completed",
+      "duration_ms": 526,
+      "records_processed": 5
+    }
+  ],
+  "pipeline_stages": [
+    { "step": 1, "name": "Data Collection", "status": "Completed", "duration_ms": 412 },
+    { "step": 2, "name": "Computer Vision", "status": "Completed", "duration_ms": 1284 },
+    { "step": 3, "name": "Damage Assessment", "status": "Completed", "duration_ms": 865 },
+    { "step": 4, "name": "Spatial Reasoning", "status": "Completed", "duration_ms": 318 },
+    { "step": 5, "name": "Prioritisation", "status": "Completed", "duration_ms": 142 },
+    { "step": 6, "name": "Response Planning", "status": "Completed", "duration_ms": 526 },
+    { "step": 7, "name": "Geospatial Export & Validation", "status": "Completed", "duration_ms": 214 }
+  ],
+  "shared_mission_state": {
+    "hazard_type": "flood",
+    "llm_mode": "deterministic_rule_fallback"
+  }
+}

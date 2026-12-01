@@ -1,0 +1,43 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Run TypeScript engine unit tests
+        run: npx tsx --test src/engine/missionEngine.test.ts
+
+      - name: Build production frontend bundle
+        run: npm run build
+
+      - name: Install Python test dependencies and run unittest
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pyproj pyyaml scipy shapely geopandas
+          PYTHONPATH=disaster_response_ai python -m unittest discover -s disaster_response_ai/tests -v
