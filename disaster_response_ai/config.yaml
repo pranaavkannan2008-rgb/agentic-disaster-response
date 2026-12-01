@@ -1,0 +1,141 @@
+# =============================================================================
+# Agentic AI-Powered Disaster Assessment & Emergency Response System
+# Central Configuration (ISRO DMSP-Aligned Prototype)
+# =============================================================================
+
+project:
+  name: "Agentic Disaster Assessment & Emergency Response System"
+  version: "1.0.0"
+  # Supported hazards: "flood" | "earthquake" | "cyclone"
+  hazard_type: "flood"
+
+paths:
+  # UAV inputs
+  uav_video: "sample_data/uav_flood_demo.mp4"
+  uav_telemetry: "sample_data/uav_telemetry.srt"  # .srt, .csv, or .json (auto-synthesized if missing)
+
+  # Multi-temporal satellite inputs (GeoTIFF)
+  pre_optical: "sample_data/pre_optical.tif"
+  post_optical: "sample_data/post_optical.tif"
+  pre_sar: "sample_data/pre_sar_vv.tif"
+  post_sar: "sample_data/post_sar_vv.tif"
+
+  # Geospatial & inventory inputs
+  population_raster: "sample_data/worldpop_aoi.tif"  # Falls back to OSM building-density proxy if absent
+  osm_cache_geojson: "sample_data/offline_osm_cache.geojson"
+  resources_yaml: "sample_data/resources.yaml"
+  gcp_csv: "sample_data/ground_control_points.csv"
+
+  # Model weights (place downloaded / trained weights here)
+  yolo_weights: "models/yolov8n_aerial.pt"
+  yolo_onnx: "models/yolov8n_aerial.onnx"
+  yolo_trt: "models/yolov8n_aerial.engine"
+  unet_weights: "models/unet_buildings.pt"
+  damage_weights: "models/siamese_damage_xbd.pt"
+
+  # Output directory
+  outputs_dir: "outputs"
+
+crs:
+  storage_crs: "EPSG:4326"
+  metric_crs: "auto"  # "auto" resolves local UTM EPSG from AOI centroid
+
+aoi:
+  # Default fallback AOI [min_lon, min_lat, max_lon, max_lat] (overrides auto-bounds if set)
+  bounds_4326: [80.2450, 13.0350, 80.2750, 13.0650]
+  prefer_online_osm: false
+  population_proxy_per_building: 4.5
+  population_grid_res_m: 100.0
+
+camera:
+  # Default 1080p UAV wide camera intrinsics (override with calibrated values)
+  image_width: 1920
+  image_height: 1080
+  focal_length_mm: 4.5
+  sensor_width_mm: 6.17
+  sensor_height_mm: 4.55
+  fov_deg: 78.0
+  # Optional direct intrinsics (set null to derive from focal_length + sensor_size)
+  fx: null
+  fy: null
+  cx: null
+  cy: null
+  # Radial/tangential distortion [k1, k2, p1, p2, k3]
+  dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]
+  # Gimbal mount bias relative to body NED (degrees)
+  gimbal_mount_offset_deg:
+    yaw: 0.0
+    pitch: 0.0
+    roll: 0.0
+
+detection:
+  backend: "pytorch"  # "pytorch" | "onnx" | "tensorrt"
+  img_size: 640
+  frame_skip: 2       # Process every Nth frame for Jetson/CPU edge throughput
+  conf_threshold: 0.28
+  iou_threshold: 0.45
+  tracker_config: "bytetrack.yaml"
+  target_classes: ["person", "vehicle", "building"]
+  # Mapping from COCO / VisDrone class names to canonical system classes
+  class_mapping:
+    person: "person"
+    pedestrian: "person"
+    people: "person"
+    bicycle: "vehicle"
+    car: "vehicle"
+    van: "vehicle"
+    truck: "vehicle"
+    bus: "vehicle"
+    motorcycle: "vehicle"
+    boat: "vehicle"
+    building: "building"
+    house: "building"
+
+georef:
+  fusion_method: "median"  # "median" | "weighted_mean"
+  min_track_observations: 1
+  max_pitch_horizon_deg: -5.0  # Reject rays shallower than -5 deg below horizon
+  target_mean_error_m: 10.0
+
+thresholds:
+  # SAR Sentinel-1 VV dB change threshold (post - pre <= sar_change_db => water/flood)
+  sar_change_db: -3.0
+  # Optical NDWI fallback threshold ((Green - NIR)/(Green + NIR) >= ndwi_threshold)
+  ndwi_threshold: 0.25
+  morph_kernel_px: 5
+  min_flood_area_m2: 150.0
+  road_hazard_buffer_m: 5.0
+  zone_cluster_eps_m: 200.0
+  zone_min_samples: 2
+
+hazard_rules:
+  flood:
+    block_on_flooded_road: true
+    block_on_destroyed_bridge: true
+    min_building_damage_for_closure: "destroyed"
+    preferred_resources: ["boat", "rescue_team", "medical_kit", "food_water"]
+  earthquake:
+    block_on_flooded_road: false
+    block_on_destroyed_bridge: true
+    min_building_damage_for_closure: "major"  # Adjacent collapsed debris blocks road
+    debris_buffer_m: 15.0
+    preferred_resources: ["usar_team", "ambulance", "heavy_machinery", "medical_kit"]
+  cyclone:
+    block_on_flooded_road: true
+    block_on_destroyed_bridge: true
+    min_building_damage_for_closure: "major"
+    debris_buffer_m: 10.0
+    preferred_resources: ["rescue_team", "boat", "ambulance", "generator", "food_water"]
+
+priority_weights:
+  people_count: 0.30
+  damage_severity: 0.25
+  population_exposure: 0.20
+  access_cut: 0.15
+  facility_distance: 0.10
+
+agent:
+  use_llm: true
+  gemini_model: "gemini-2.5-flash"
+  temperature: 0.1
+  timeout_s: 30

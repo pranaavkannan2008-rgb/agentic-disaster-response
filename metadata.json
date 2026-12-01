@@ -1,0 +1,6 @@
+{
+  "name": "ISRO DMSP Disaster Assessment & Emergency Response",
+  "description": "Agentic AI-Powered Disaster Assessment and Emergency Response System combining UAV georeferencing, multi-temporal SAR/optical damage analysis, road-graph routing, and explainable resource planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

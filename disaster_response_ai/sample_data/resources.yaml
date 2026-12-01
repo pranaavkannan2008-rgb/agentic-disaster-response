@@ -1,0 +1,73 @@
+# Emergency Response Resource Inventory
+# Coordinates align with the sample Chennai / Adyar floodplain AOI [80.245, 13.035, 80.275, 13.065]
+
+resources:
+  - id: "BOAT-1"
+    name: "NDRF Inflatable Rescue Boat Team Alpha"
+    type: "boat"
+    base_name: "Adyar Boat Staging Depot"
+    base_lat: 13.0410
+    base_lon: 80.2515
+    capacity: 14
+    speed_kmh: 22.0
+    count: 2
+    compatible_hazards: ["flood", "cyclone"]
+    supplies:
+      life_jackets: 20
+      dry_ration_kits: 30
+
+  - id: "RESC-1"
+    name: "Swift Water & Urban Rescue Squad"
+    type: "rescue_team"
+    base_name: "Guindy Fire & Rescue Station"
+    base_lat: 13.0385
+    base_lon: 80.2475
+    capacity: 12
+    speed_kmh: 36.0
+    count: 2
+    compatible_hazards: ["flood", "earthquake", "cyclone"]
+    supplies:
+      rope_kits: 4
+      medical_packs: 10
+
+  - id: "AMB-1"
+    name: "108 Trauma Ambulance Unit"
+    type: "ambulance"
+    base_name: "Central General Hospital Base"
+    base_lat: 13.0605
+    base_lon: 80.2685
+    capacity: 6
+    speed_kmh: 42.0
+    count: 2
+    compatible_hazards: ["flood", "earthquake", "cyclone"]
+    supplies:
+      trauma_kits: 8
+      oxygen_cylinders: 4
+
+  - id: "USAR-1"
+    name: "Urban Search & Rescue (USAR) Heavy Team"
+    type: "usar_team"
+    base_name: "South Sector Disaster Hub"
+    base_lat: 13.0390
+    base_lon: 80.2705
+    capacity: 10
+    speed_kmh: 32.0
+    count: 1
+    compatible_hazards: ["earthquake", "cyclone"]
+    supplies:
+      hydraulic_cutters: 2
+      acoustic_sensors: 2
+
+  - id: "MED-1"
+    name: "Mobile Medical & Relief Supply Van"
+    type: "medical_kit"
+    base_name: "North Relief Warehouse"
+    base_lat: 13.0615
+    base_lon: 80.2490
+    capacity: 25
+    speed_kmh: 35.0
+    count: 1
+    compatible_hazards: ["flood", "earthquake", "cyclone"]
+    supplies:
+      water_purification_tablets: 500
+      emergency_food_packets: 120
